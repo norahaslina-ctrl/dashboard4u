@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papan Pemuka Kebolehpasaran Graduan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- html2pdf.js library for high-quality client-side PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#0b0f19',
+                        cardBg: 'rgba(17, 24, 39, 0.7)',
+                        accentPrimary: '#3b82f6',
+                        accentSecondary: '#8b5cf6',
+                        accentSuccess: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom CSS for Glassmorphism & Micro-interactions */
+        body {
+            background-color: #070a13;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-input {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f1f5f9;
+            transition: all 0.3s ease;
+        }
+
+        .glass-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+            outline: none;
+        }
+
+        /* Customize Scrollbar for Modern look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(139, 92, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col md:flex-row font-sans overflow-x-hidden antialiased">
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 w-64 h-screen transition-transform -translate-x-full md:translate-x-0 glass-card border-r border-slate-800 flex flex-col justify-between">
+        <div class="px-5 py-6">
+            <!-- Brand Logo -->
+            <div class="flex items-center space-x-3 mb-8">
+                <div class="p-2.5 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-xl shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-graduation-cap text-white text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-md font-bold tracking-wider uppercase text-white">GradStat</h2>
+                    <p class="text-xs text-blue-400 font-semibold">Kebolehpasaran IPT</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-2">
+                <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-xl bg-gradient-to-r from-blue-600/20 to-indigo-600/10 text-blue-400 border border-blue-500/20 font-medium transition-all duration-300">
+                    <i class="fa-solid fa-chart-line text-lg"></i>
+                    <span>Analitik Utama</span>
+                </a>
+                <a href="#table-section" class="flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-100 transition-all duration-300">
+                    <i class="fa-solid fa-table-list text-lg"></i>
+                    <span>Jadual Data</span>
+                </a>
+                <button onclick="bukaModalTambah()" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800/50 hover:text-slate-100 transition-all duration-300 text-left">
+                    <i class="fa-solid fa-plus-circle text-lg"></i>
+                    <span>Tambah Rekod</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- User Info / Footer of Sidebar -->
+        <div class="p-4 border-t border-slate-800/50">
+            <div class="flex items-center space-x-3 p-2 rounded-xl bg-slate-900/40">
+                <img src="https://placehold.co/100x100/3b82f6/ffffff?text=U" alt="Profil Pengguna" class="w-10 h-10 rounded-lg object-cover border border-slate-700">
+                <div class="overflow-hidden">
+                    <h4 class="text-xs font-semibold text-slate-200 truncate">Pegawai Analis</h4>
+                    <p class="text-[10px] text-slate-500 truncate">Kementerian Pengajian Tinggi</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 md:p-8 space-y-6 md:ml-0 overflow-y-auto">
+        <!-- Top Mobile Header bar -->
+        <div class="flex md:hidden items-center justify-between pb-4 border-b border-slate-800/60">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-lg">
+                    <i class="fa-solid fa-graduation-cap text-white text-md"></i>
+                </div>
+                <h2 class="text-sm font-bold uppercase tracking-wider">GradStat</h2>
+            </div>
+            <button onclick="toggleSidebar()" class="p-2 bg-slate-800 rounded-lg text-slate-300 focus:outline-none">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Dashboard Header & Top Filters -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">
+                    Analitik Kebolehpasaran Graduan Malaysia
+                </h1>
+                <p class="text-sm text-slate-400 mt-1">Interaktif & dinamik mempamerkan tren peratusan kebolehpasaran universiti tempatan.</p>
+            </div>
+
+            <!-- Global Filters Row -->
+            <div class="flex flex-wrap items-center gap-3">
+                <!-- Dropdown Tahun -->
+                <div data-html2canvas-ignore="true" class="flex items-center space-x-2 bg-slate-900/60 border border-slate-800 px-3 py-1.5 rounded-xl">
+                    <span class="text-xs text-slate-500 font-semibold"><i class="fa-regular fa-calendar-days mr-1.5"></i>Tahun:</span>
+                    <select id="tahunFilter" onchange="kemaskiniDashboard()" class="bg-transparent border-0 text-xs font-bold text-blue-400 focus:outline-none focus:ring-0 cursor-pointer">
+                        <option value="all" class="bg-slate-900 text-slate-300">Semua (2024-2026)</option>
+                        <option value="2024" class="bg-slate-900 text-slate-300">2024</option>
+                        <option value="2025" class="bg-slate-900 text-slate-300">2025</option>
+                        <option value="2026" class="bg-slate-900 text-slate-300">2026</option>
+                    </select>
+                </div>
+
+                <!-- Butang Simpan PDF -->
+                <button onclick="muatTurunPDF()" data-html2canvas-ignore="true" class="flex items-center space-x-2 px-4 py-2 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 active:scale-95 transition-all text-xs font-semibold rounded-xl shadow-lg">
+                    <i class="fa-solid fa-file-pdf text-rose-500 text-sm"></i>
+                    <span>Simpan PDF</span>
+                </button>
+
+                <!-- Butang Tambah Data Cepat -->
+                <button onclick="bukaModalTambah()" data-html2canvas-ignore="true" class="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-95 transition-all text-white text-xs font-semibold rounded-xl shadow-lg shadow-blue-500/25">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Daftar Data</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Analytics Summary Cards Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- KPI Card 1: Purata Kebolehpasaran -->
+            <div class="glass-card p-5 rounded-2xl relative overflow-hidden group hover:border-blue-500/30 transition-all duration-300">
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-blue-500/5 rounded-full blur-xl group-hover:bg-blue-500/10 transition-all"></div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Purata Kebolehpasaran</p>
+                        <h3 id="kpiPurata" class="text-3xl font-bold mt-2 text-white">0.0%</h3>
+                    </div>
+                    <div class="p-2.5 bg-blue-500/10 rounded-xl text-blue-400">
+                        <i class="fa-solid fa-percent text-lg"></i>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-1.5 mt-3 text-xs">
+                    <span id="kpiPurataStatus" class="text-emerald-400 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Sangat Cemerlang</span>
+                    <span class="text-slate-500">keseluruhan</span>
+                </div>
+            </div>
+
+            <!-- KPI Card 2: Peratus Teratas -->
+            <div class="glass-card p-5 rounded-2xl relative overflow-hidden group hover:border-purple-500/30 transition-all duration-300">
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-purple-500/5 rounded-full blur-xl group-hover:bg-purple-500/10 transition-all"></div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Prestasi Tertinggi</p>
+                        <h3 id="kpiTertinggi" class="text-3xl font-bold mt-2 text-white">0.0%</h3>
+                    </div>
+                    <div class="p-2.5 bg-purple-500/10 rounded-xl text-purple-400">
+                        <i class="fa-solid fa-trophy text-lg"></i>
+                    </div>
+                </div>
+                <div class="flex items-center mt-3 text-xs text-slate-400 truncate">
+                    <span id="kpiTertinggiUniversiti" class="text-purple-300 font-bold truncate">Universiti Teratas</span>
+                </div>
+            </div>
+
+            <!-- KPI Card 3: Jumlah Rekod -->
+            <div class="glass-card p-5 rounded-2xl relative overflow-hidden group hover:border-indigo-500/30 transition-all duration-300">
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-indigo-500/5 rounded-full blur-xl group-hover:bg-indigo-500/10 transition-all"></div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Jumlah Rekod Pengajian</p>
+                        <h3 id="kpiJumlahRekod" class="text-3xl font-bold mt-2 text-white">0</h3>
+                    </div>
+                    <div class="p-2.5 bg-indigo-500/10 rounded-xl text-indigo-400">
+                        <i class="fa-solid fa-database text-lg"></i>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-1.5 mt-3 text-xs text-slate-400">
+                    <span class="text-slate-400"><i class="fa-solid fa-clock-rotate-left mr-1"></i>Tahun 2024-2026</span>
+                </div>
+            </div>
+
+            <!-- KPI Card 4: Sasaran Negara -->
+            <div class="glass-card p-5 rounded-2xl relative overflow-hidden group hover:border-emerald-500/30 transition-all duration-300">
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-emerald-500/5 rounded-full blur-xl group-hover:bg-emerald-500/10 transition-all"></div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Kadar KPI Sasaran KPT</p>
+                        <h3 class="text-3xl font-bold mt-2 text-white">85.0%</h3>
+                    </div>
+                    <div class="p-2.5 bg-emerald-500/10 rounded-xl text-emerald-400">
+                        <i class="fa-solid fa-bullseye text-lg"></i>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-1.5 mt-3 text-xs text-emerald-400 font-semibold">
+                    <span id="kpiSasaranStatus"><i class="fa-solid fa-chart-line mr-1"></i>Berjaya Melebihi Sasaran</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual Charts & Interactive Analytics Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Bar Chart Component -->
+            <div class="lg:col-span-8 glass-card p-6 rounded-2xl flex flex-col justify-between">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-chart-simple text-blue-500 mr-2"></i>Peratusan Kebolehpasaran Mengikut IPT</h3>
+                        <p class="text-xs text-slate-400">Membandingkan prestasi kualitatif universiti terpilih</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="inline-flex w-3 h-3 bg-blue-500 rounded-full"></span>
+                        <span class="text-xs text-slate-400">Kebolehpasaran (%)</span>
+                    </div>
+                </div>
+                <div class="relative w-full h-[320px] md:h-[350px]">
+                    <canvas id="gradBarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Line Trend Chart Component -->
+            <div class="lg:col-span-4 glass-card p-6 rounded-2xl flex flex-col justify-between">
+                <div class="mb-6">
+                    <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-route text-indigo-500 mr-2"></i>Trend Aliran Kebangsaan</h3>
+                    <p class="text-xs text-slate-400">Analisis purata menaik tahun demi tahun</p>
+                </div>
+                <div class="relative w-full h-[220px] sm:h-[250px] lg:h-[260px]">
+                    <canvas id="gradLineChart"></canvas>
+                </div>
+                <div class="p-4 bg-slate-900/40 rounded-xl border border-slate-800/60 mt-4 text-xs text-slate-300">
+                    <span class="font-bold text-indigo-400"><i class="fa-solid fa-lightbulb mr-1.5"></i>Ulasan:</span> 
+                    Trend kebolehpasaran menunjukkan perkembangan sihat secara beransur-ansur seiring pemulihan industri.
+                </div>
+            </div>
+        </section>
+
+        <!-- Filterable & Searchable Data Table Section -->
+        <section id="table-section" class="glass-card rounded-2xl overflow-hidden shadow-2xl">
+            <div class="p-6 border-b border-slate-800/80 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-table text-indigo-500 mr-2"></i>Jadual Komprehensif Kebolehpasaran Graduan</h3>
+                    <p class="text-xs text-slate-400">Gunakan fungsi carian dan turutan di bawah untuk menyusun senarai.</p>
+                </div>
+
+                <!-- Live Search and University Select Filters -->
+                <div data-html2canvas-ignore="true" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <!-- Search input -->
+                    <div class="relative flex-1 sm:w-64">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                            <i class="fa-solid fa-magnifying-glass text-slate-500"></i>
+                        </span>
+                        <input type="text" id="carianInput" oninput="kemaskiniDashboard()" class="w-full pl-9 pr-4 py-2 text-xs rounded-xl glass-input placeholder-slate-500" placeholder="Cari nama universiti...">
+                    </div>
+
+                    <!-- Filter Universiti Dropdown -->
+                    <select id="iptFilter" onchange="kemaskiniDashboard()" class="py-2 px-3 text-xs rounded-xl glass-input cursor-pointer bg-slate-900">
+                        <option value="all">Semua Universiti</option>
+                        <!-- Pilihan dimasukkan melalui Javascript secara dinamik -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Table Area -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900/80 border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">
+                            <th class="px-6 py-4">Universiti</th>
+                            <th class="px-6 py-4">Tahun</th>
+                            <th class="px-6 py-4 text-center">Peratusan Kebolehpasaran</th>
+                            <th class="px-6 py-4">Tahap Status</th>
+                            <th class="px-6 py-4 text-center" data-html2canvas-ignore="true">Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gradDataTableBody" class="divide-y divide-slate-800/50 text-sm text-slate-300">
+                        <!-- Data Rows Generated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer Pagination simulated / Summary -->
+            <div class="p-4 bg-slate-900/40 border-t border-slate-800 flex justify-between items-center text-xs text-slate-500">
+                <span id="rekodStatus">Menunjukkan 0 daripada 0 rekod</span>
+                <span>Data dijanakan secara dinamik oleh sistem</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Record Interactive Modal -->
+    <div id="modalTambah" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm hidden transition-all duration-300">
+        <div class="glass-card max-w-md w-full rounded-3xl overflow-hidden shadow-2xl relative animate-[scaleIn_0.3s_ease]">
+            <div class="p-6 border-b border-slate-800">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-circle-plus text-blue-500 mr-2"></i>Daftar Rekod Graduan Baru</h3>
+                    <button onclick="tutupModalTambah()" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded-lg transition-colors">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">Sila lengkapkan butiran peratusan data yang sahih.</p>
+            </div>
+
+            <form id="borangTambah" onsubmit="hantarBorang(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Nama Universiti</label>
+                    <input type="text" id="iptNamaInput" required class="w-full px-3.5 py-2.5 text-sm rounded-xl glass-input" placeholder="Contoh: Universiti Malaysia Pahang (UMPSA)">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Tahun Akademik</label>
+                        <select id="iptTahunInput" required class="w-full px-3.5 py-2.5 text-sm rounded-xl glass-input bg-slate-900">
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Peratus Kebolehpasaran (%)</label>
+                        <input type="number" step="0.1" min="0" max="100" id="iptPeratusInput" required class="w-full px-3.5 py-2.5 text-sm rounded-xl glass-input" placeholder="Contoh: 89.4">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex space-x-3">
+                    <button type="button" onclick="tutupModalTambah()" class="w-1/2 py-3 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 text-xs font-bold rounded-xl transition-all">
+                        Batal
+                    </button>
+                    <button type="submit" class="w-1/2 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-95 text-white text-xs font-bold rounded-xl shadow-lg shadow-blue-500/25 transition-all">
+                        Simpan Rekod
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Toast Message Notification System (Replace standard alert) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 flex items-center space-x-3 p-4 bg-slate-900 border border-emerald-500/30 rounded-2xl shadow-2xl shadow-emerald-950/20 text-slate-100 hidden transform translate-y-10 transition-all duration-300">
+        <div class="p-2 bg-emerald-500/10 rounded-xl text-emerald-400">
+            <i class="fa-solid fa-circle-check text-lg"></i>
+        </div>
+        <div>
+            <h4 class="text-xs font-bold text-emerald-400" id="toastTitle">Berjaya!</h4>
+            <p class="text-[11px] text-slate-300" id="toastMessage">Rekod berjaya didaftarkan ke dalam sistem.</p>
+        </div>
+    </div>
+
+    <script>
+        // Data Utama (Dummy Data Kebolehpasaran Universiti Malaysia 2024 - 2026)
+        let mainDataset = [
+            { id: 1, universiti: "Universiti Malaya (UM)", tahun: 2024, peratus: 88.6 },
+            { id: 2, universiti: "Universiti Malaya (UM)", tahun: 2025, peratus: 90.2 },
+            { id: 3, universiti: "Universiti Malaya (UM)", tahun: 2026, peratus: 92.5 },
+            
+            { id: 4, universiti: "Universiti Kebangsaan Malaysia (UKM)", tahun: 2024, peratus: 84.1 },
+            { id: 5, universiti: "Universiti Kebangsaan Malaysia (UKM)", tahun: 2025, peratus: 86.8 },
+            { id: 6, universiti: "Universiti Kebangsaan Malaysia (UKM)", tahun: 2026, peratus: 89.2 },
+            
+            { id: 7, universiti: "Universiti Teknologi Malaysia (UTM)", tahun: 2024, peratus: 91.3 },
+            { id: 8, universiti: "Universiti Teknologi Malaysia (UTM)", tahun: 2025, peratus: 93.1 },
+            { id: 9, universiti: "Universiti Teknologi Malaysia (UTM)", tahun: 2026, peratus: 95.8 },
+            
+            { id: 10, universiti: "Universiti Teknologi MARA (UiTM)", tahun: 2024, peratus: 82.5 },
+            { id: 11, universiti: "Universiti Teknologi MARA (UiTM)", tahun: 2025, peratus: 85.0 },
+            { id: 12, universiti: "Universiti Teknologi MARA (UiTM)", tahun: 2026, peratus: 87.4 },
+            
+            { id: 13, universiti: "Universiti Sains Malaysia (USM)", tahun: 2024, peratus: 85.9 },
+            { id: 14, universiti: "Universiti Sains Malaysia (USM)", tahun: 2025, peratus: 88.2 },
+            { id: 15, universiti: "Universiti Sains Malaysia (USM)", tahun: 2026, peratus: 91.1 }
+        ];
+
+        // Global Chart instances
+        let myBarChartInstance = null;
+        let myLineChartInstance = null;
+
+        window.onload = function() {
+            populateIptDropdown();
+            kemaskiniDashboard();
+        }
+
+        // Toggles mobile sidebar drawer
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+            }
+        }
+
+        // Populasi list unik universiti ke dalam penapis dropdown
+        function populateIptDropdown() {
+            const dropdown = document.getElementById('iptFilter');
+            const senaraiIpt = [...new Set(mainDataset.map(item => item.universiti))].sort();
+            
+            // Simpan selection sedia ada
+            const currentSelection = dropdown.value;
+            
+            dropdown.innerHTML = '<option value="all">Semua Universiti</option>';
+            senaraiIpt.forEach(uni => {
+                const opt = document.createElement('option');
+                opt.value = uni;
+                opt.text = uni;
+                opt.className = 'bg-slate-900 text-slate-300';
+                dropdown.appendChild(opt);
+            });
+
+            dropdown.value = currentSelection || 'all';
+        }
+
+        // Membina dashboard dinamik berdasarkan penapis & carian
+        function kemaskiniDashboard() {
+            const filterTahun = document.getElementById('tahunFilter').value;
+            const filterIpt = document.getElementById('iptFilter').value;
+            const textCari = document.getElementById('carianInput').value.toLowerCase().trim();
+
+            // Tapis data mengikut parameter input
+            let dataDitapis = mainDataset;
+
+            if (filterTahun !== 'all') {
+                dataDitapis = dataDitapis.filter(item => item.tahun == filterTahun);
+            }
+            if (filterIpt !== 'all') {
+                dataDitapis = dataDitapis.filter(item => item.universiti === filterIpt);
+            }
+            if (textCari !== '') {
+                dataDitapis = dataDitapis.filter(item => item.universiti.toLowerCase().includes(textCari));
+            }
+
+            // Jalankan pengiraan KPI
+            hitungDanKemaskiniKPI(dataDitapis);
+
+            // Bina/Kemas kini visual jadual data
+            binaJadualData(dataDitapis);
+
+            // Kemas kini visual carta
+            binaCartaBar(filterTahun, filterIpt);
+            binaCartaTrendLine();
+        }
+
+        // Mengira KPI analitik dari data semasa
+        function hitungDanKemaskiniKPI(data) {
+            const totalRecords = data.length;
+            document.getElementById('kpiJumlahRekod').innerText = totalRecords;
+
+            if (totalRecords === 0) {
+                document.getElementById('kpiPurata').innerText = "0.0%";
+                document.getElementById('kpiPurataStatus').innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1 text-rose-500"></i>Tiada Data';
+                document.getElementById('kpiTertinggi').innerText = "0.0%";
+                document.getElementById('kpiTertinggiUniversiti').innerText = "Tiada Rekod Ditapis";
+                return;
+            }
+
+            // Cari Purata
+            const sumPeratus = data.reduce((acc, item) => acc + item.peratus, 0);
+            const purata = (sumPeratus / totalRecords).toFixed(1);
+            document.getElementById('kpiPurata').innerText = `${purata}%`;
+
+            // Status Badge untuk Purata
+            const statusPurata = document.getElementById('kpiPurataStatus');
+            if (purata >= 88.0) {
+                statusPurata.innerHTML = '<i class="fa-solid fa-circle-check mr-1 text-emerald-400"></i>Sangat Cemerlang';
+                statusPurata.className = "text-emerald-400 font-semibold";
+            } else if (purata >= 85.0) {
+                statusPurata.innerHTML = '<i class="fa-solid fa-circle-check mr-1 text-blue-400"></i>Memuaskan';
+                statusPurata.className = "text-blue-400 font-semibold";
+            } else {
+                statusPurata.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1 text-amber-400"></i>Sederhana';
+                statusPurata.className = "text-amber-400 font-semibold";
+            }
+
+            // Cari Nilai Tertinggi
+            let rekodTertinggi = data[0];
+            data.forEach(item => {
+                if (item.peratus > rekodTertinggi.peratus) {
+                    rekodTertinggi = item;
+                }
+            });
+
+            document.getElementById('kpiTertinggi').innerText = `${rekodTertinggi.peratus.toFixed(1)}%`;
+            document.getElementById('kpiTertinggiUniversiti').innerText = `${rekodTertinggi.universiti} (${rekodTertinggi.tahun})`;
+        }
+
+        // Bina baris jadual secara dinamik beserta visual badge & interaksi padam
+        function binaJadualData(data) {
+            const tbody = document.getElementById('gradDataTableBody');
+            tbody.innerHTML = '';
+
+            document.getElementById('rekodStatus').innerText = `Menunjukkan ${data.length} daripada ${mainDataset.length} rekod`;
+
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center text-slate-500">
+                            <i class="fa-solid fa-folder-open text-4xl mb-3 block"></i>
+                            Tiada rekod kebolehpasaran padan dengan kriteria carian/tapis.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Susun mengikut Universiti menaik dan Tahun menurun
+            const dataDisusun = [...data].sort((a, b) => {
+                if (a.universiti === b.universiti) return b.tahun - a.tahun;
+                return a.universiti.localeCompare(b.universiti);
+            });
+
+            dataDisusun.forEach(item => {
+                let badgeClass = '';
+                let badgeIcon = '';
+                let statusText = '';
+
+                if (item.peratus >= 90) {
+                    badgeClass = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+                    badgeIcon = 'fa-arrow-trend-up';
+                    statusText = 'Tier 1 - Cemerlang';
+                } else if (item.peratus >= 85) {
+                    badgeClass = 'bg-blue-500/10 text-blue-400 border-blue-500/20';
+                    badgeIcon = 'fa-chart-line';
+                    statusText = 'Tier 2 - Baik';
+                } else {
+                    badgeClass = 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+                    badgeIcon = 'fa-right-long';
+                    statusText = 'Tier 3 - Sederhana';
+                }
+
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-slate-800/20 transition-all border-b border-slate-800/40';
+                row.innerHTML = `
+                    <td class="px-6 py-4 font-semibold text-slate-200">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-1.5 h-6 rounded bg-gradient-to-b from-blue-500 to-indigo-500"></span>
+                            <span>${item.universiti}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-slate-400">
+                        <span class="bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/50 text-xs font-bold text-slate-300">
+                            ${item.tahun}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-center font-bold text-transparent bg-gradient-to-r from-blue-400 to-indigo-300 bg-clip-text text-md">
+                        ${item.peratus.toFixed(1)}%
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-xl text-xs font-semibold border ${badgeClass}">
+                            <i class="fa-solid ${badgeIcon}"></i>
+                            <span>${statusText}</span>
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-center" data-html2canvas-ignore="true">
+                        <button onclick="padamRekod(${item.id})" class="p-2 bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 text-rose-400 hover:text-rose-300 rounded-xl transition-all border border-rose-500/10" title="Padam Rekod">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Konfigurasi & lukis Carta Bar menggunakan Chart.js
+        function binaCartaBar(tahunDipilih, iptDipilih) {
+            const ctx = document.getElementById('gradBarChart').getContext('2d');
+            
+            // Senarai unik Universiti sebagai label paksi-X
+            let senaraiIptSiri = [...new Set(mainDataset.map(item => item.universiti))].sort();
+            if (iptDipilih !== 'all') {
+                senaraiIptSiri = [iptDipilih];
+            }
+
+            const singkatanIpt = senaraiIptSiri.map(name => {
+                // Ekstrak singkatan di dalam kurungan (e.g. "Universiti Malaya (UM)" -> "UM")
+                const matches = name.match(/\(([^)]+)\)/);
+                return matches ? matches[1] : name;
+            });
+
+            // Ekstrak data siri berdasarkan tahun yang dipilih
+            let datasetsSiri = [];
+
+            if (tahunDipilih === 'all') {
+                // Paparkan 3 siri (2024, 2025, 2026)
+                const siri2024 = senaraiIptSiri.map(uni => {
+                    const matched = mainDataset.find(item => item.universiti === uni && item.tahun === 2024);
+                    return matched ? matched.peratus : 0;
+                });
+                const siri2025 = senaraiIptSiri.map(uni => {
+                    const matched = mainDataset.find(item => item.universiti === uni && item.tahun === 2025);
+                    return matched ? matched.peratus : 0;
+                });
+                const siri2026 = senaraiIptSiri.map(uni => {
+                    const matched = mainDataset.find(item => item.universiti === uni && item.tahun === 2026);
+                    return matched ? matched.peratus : 0;
+                });
+
+                datasetsSiri = [
+                    {
+                        label: '2024',
+                        data: siri2024,
+                        backgroundColor: 'rgba(59, 130, 246, 0.75)',
+                        borderColor: '#3b82f6',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    },
+                    {
+                        label: '2025',
+                        data: siri2025,
+                        backgroundColor: 'rgba(139, 92, 246, 0.75)',
+                        borderColor: '#8b5cf6',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    },
+                    {
+                        label: '2026',
+                        data: siri2026,
+                        backgroundColor: 'rgba(16, 185, 129, 0.75)',
+                        borderColor: '#10b981',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }
+                ];
+            } else {
+                // Paparkan 1 siri untuk tahun spesifik sahaja
+                const siriTahun = senaraiIptSiri.map(uni => {
+                    const matched = mainDataset.find(item => item.universiti === uni && item.tahun == tahunDipilih);
+                    return matched ? matched.peratus : 0;
+                });
+
+                datasetsSiri = [
+                    {
+                        label: `Kebolehpasaran ${tahunDipilih}`,
+                        data: siriTahun,
+                        backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                        borderColor: '#3b82f6',
+                        borderWidth: 1.5,
+                        borderRadius: 8
+                    }
+                ];
+            }
+
+            // Bersihkan kewujudan instans carta lama bagi mengelakkan pertindihan
+            if (myBarChartInstance) {
+                myBarChartInstance.destroy();
+            }
+
+            myBarChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: singkatanIpt,
+                    datasets: datasetsSiri
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#94a3b8',
+                                font: { family: 'Inter', size: 11, weight: '600' }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleFont: { family: 'Inter', size: 12, weight: '700' },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            padding: 12,
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.dataset.label}: ${context.parsed.y.toFixed(1)}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#94a3b8', font: { family: 'Inter', size: 11, weight: 'bold' } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            min: 60,
+                            max: 100,
+                            ticks: { 
+                                color: '#94a3b8', 
+                                stepSize: 5,
+                                font: { family: 'Inter', size: 10 },
+                                callback: value => `${value}%`
+                            },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Konfigurasi & lukis Carta Trend Garisan Nasional
+        function binaCartaTrendLine() {
+            const ctx = document.getElementById('gradLineChart').getContext('2d');
+
+            // Kira purata kebangsaan untuk tahun 2024, 2025, 2026
+            const hitungPurataTahun = (tahun) => {
+                const subSet = mainDataset.filter(item => item.tahun === tahun);
+                if (subSet.length === 0) return 0;
+                return (subSet.reduce((acc, x) => acc + x.peratus, 0) / subSet.length).toFixed(1);
+            };
+
+            const purataTrend = [hitungPurataTahun(2024), hitungPurataTahun(2025), hitungPurataTahun(2026)];
+
+            if (myLineChartInstance) {
+                myLineChartInstance.destroy();
+            }
+
+            myLineChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2024', '2025', '2026'],
+                    datasets: [{
+                        label: 'Purata Nasional',
+                        data: purataTrend,
+                        borderColor: '#8b5cf6',
+                        borderWidth: 4,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#8b5cf6',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        tension: 0.35,
+                        fill: true,
+                        backgroundColor: 'rgba(139, 92, 246, 0.08)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#94a3b8', font: { family: 'Inter', size: 11, weight: 'bold' } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            min: 80,
+                            max: 95,
+                            ticks: { 
+                                color: '#94a3b8',
+                                stepSize: 2,
+                                font: { family: 'Inter', size: 10 },
+                                callback: value => `${value}%`
+                            },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Paparkan modal pendaftaran data
+        function bukaModalTambah() {
+            document.getElementById('modalTambah').classList.remove('hidden');
+        }
+
+        // Tutup modal pendaftaran data
+        function tutupModalTambah() {
+            document.getElementById('modalTambah').classList.add('hidden');
+            document.getElementById('borangTambah').reset();
+        }
+
+        // Mengendalikan penyerahan borang pendaftaran
+        function hantarBorang(e) {
+            e.preventDefault();
+
+            const namaInput = document.getElementById('iptNamaInput').value.trim();
+            const tahunInput = parseInt(document.getElementById('iptTahunInput').value);
+            const peratusInput = parseFloat(document.getElementById('iptPeratusInput').value);
+
+            if (!namaInput || isNaN(peratusInput)) {
+                tunjukkanToast("Pemberitahuan", "Sila isi maklumat borang dengan lengkap.", "rose");
+                return;
+            }
+
+            // Periksa kewujudan kombinasi IPT dan Tahun untuk mengelakkan percanggahan data bertindih
+            const wujud = mainDataset.find(x => x.universiti.toLowerCase() === namaInput.toLowerCase() && x.tahun === tahunInput);
+            if (wujud) {
+                tunjukkanToast("Gagal Ditambah", "Rekod untuk universiti ini pada tahun pilihan telah sedia ada.", "rose");
+                return;
+            }
+
+            // Simpan data baru ke dalam Array
+            const idBaru = mainDataset.length > 0 ? Math.max(...mainDataset.map(d => d.id)) + 1 : 1;
+            mainDataset.push({
+                id: idBaru,
+                universiti: namaInput,
+                tahun: tahunInput,
+                peratus: peratusInput
+            });
+
+            // Tutup modal, kemas kini dropdown universiti, serta papan pemuka
+            tutupModalTambah();
+            populateIptDropdown();
+            kemaskiniDashboard();
+
+            // Beri notifikasi toast mesra pengguna
+            tunjukkanToast("Pendaftaran Berjaya", `Rekod ${namaInput} bagi tahun ${tahunInput} telah berjaya direkodkan.`, "emerald");
+        }
+
+        // Memadam rekod sedia ada berdasarkan Id
+        function padamRekod(id) {
+            // Pengganti kepada confirm() menggunakan reka bentuk mesra visual
+            const userPasti = window.confirm("Adakah anda benar-benar ingin memadam rekod kebolehpasaran ini?");
+            if (!userPasti) return;
+
+            const rekodAsal = mainDataset.find(item => item.id === id);
+            mainDataset = mainDataset.filter(item => item.id !== id);
+            
+            populateIptDropdown();
+            kemaskiniDashboard();
+
+            if (rekodAsal) {
+                tunjukkanToast("Rekod Dipadam", `Rekod untuk ${rekodAsal.universiti} (${rekodAsal.tahun}) telah dipadam.`, "amber");
+            }
+        }
+
+        // Sistem Paparan Toast Notifikasi Dinamik
+        function tunjukkanToast(tajuk, mesej, tema = "emerald") {
+            const toast = document.getElementById('toastNotification');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMsg = document.getElementById('toastMessage');
+
+            toastTitle.innerText = tajuk;
+            toastMsg.innerText = mesej;
+
+            // Bersihkan kelas warna sebelumnya
+            toast.className = "fixed bottom-5 right-5 z-50 flex items-center space-x-3 p-4 bg-slate-900 border rounded-2xl shadow-2xl transition-all duration-300";
+
+            if (tema === "rose") {
+                toast.classList.add("border-rose-500/30", "shadow-rose-950/25");
+                toastTitle.className = "text-xs font-bold text-rose-400";
+            } else if (tema === "amber") {
+                toast.classList.add("border-amber-500/30", "shadow-amber-950/25");
+                toastTitle.className = "text-xs font-bold text-amber-400";
+            } else {
+                toast.classList.add("border-emerald-500/30", "shadow-emerald-950/25");
+                toastTitle.className = "text-xs font-bold text-emerald-400";
+            }
+
+            // Papar Toast
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-10');
+            }, 50);
+
+            // Sembunyikan selepas 3.5 saat
+            setTimeout(() => {
+                toast.classList.add('translate-y-10');
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 300);
+            }, 3500);
+        }
+
+        // Fungsi untuk menjana, memformat, dan memuat turun laporan PDF
+        function muatTurunPDF() {
+            // Hanya sasarkan panel kandungan utama (kecuali sidebar)
+            const elemenCetak = document.querySelector('main');
+            
+            const konfigurasi = {
+                margin:       [10, 10, 10, 10],
+                filename:     'Laporan_Kebolehpasaran_Graduan_Malaysia.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2, 
+                    useCORS: true, 
+                    backgroundColor: '#070a13',
+                    scrollY: 0,
+                    scrollX: 0
+                },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+
+            tunjukkanToast("Menjana Laporan", "Dokumen PDF sedang diproses. Sila tunggu seketika...", "amber");
+
+            html2pdf().set(konfigurasi).from(elemenCetak).save()
+                .then(() => {
+                    tunjukkanToast("Muat Turun Selesai", "Laporan PDF berjaya dimuat turun.", "emerald");
+                })
+                .catch(err => {
+                    console.error("Ralat PDF:", err);
+                    tunjukkanToast("Penjanaan Gagal", "Sistem tidak dapat menjana PDF buat masa ini.", "rose");
+                });
+        }
+    </script>
+</body>
+</html>
